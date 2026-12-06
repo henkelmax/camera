@@ -33,12 +33,12 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumContainer> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
 
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractBlurredBackground(guiGraphics);
 
         if (images.isEmpty()) {
@@ -80,7 +80,7 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumContainer> {
     }
 
     protected void playPageTurnSound() {
-        minecraft.level.playLocalSound(minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.MASTER, 1F, minecraft.level.getRandom().nextFloat() * 0.1F + 0.9F, false);
+        minecraft.level.playLocalSound(minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ(), SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.MASTER, 1F, minecraft.level.getRandom().nextFloat() * 0.1F + 0.9F, false);
     }
 
     private boolean wasNextDown;
@@ -99,7 +99,7 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumContainer> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
 
     }
 }

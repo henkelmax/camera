@@ -3,7 +3,8 @@ package de.maxhenkel.camera;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.maxhenkel.camera.net.MessageRequestImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -11,7 +12,6 @@ import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 public class TextureCache {
 
@@ -33,10 +33,14 @@ public class TextureCache {
         }
 
         Identifier resourceLocation = Identifier.fromNamespaceAndPath(CameraMod.MODID, "texures/camera/" + uuid.toString());
-        CameraTextureObject cameraTextureObject = new CameraTextureObject(resourceLocation::toString, ImageTools.toNativeImage(image));
-        clientImageCache.put(uuid, cameraTextureObject);
+        NativeImage nativeImage = ImageTools.toNativeImage(image);
+        CameraTextureObject cameraTextureObject = new CameraTextureObject(nativeImage, TextureResources.from2dImage(resourceLocation::toString, nativeImage));
+        CameraTextureObject previous = clientImageCache.put(uuid, cameraTextureObject);
+        if (previous != null) {
+            previous.close();
+        }
         clientResourceCache.put(uuid, resourceLocation);
-        Minecraft.getInstance().getEntityRenderDispatcher().textureManager.register(resourceLocation, cameraTextureObject);
+        Minecraft.getInstance().getTextureManager().registerProvider(resourceLocation, new ExternalTextureProvider(cameraTextureObject.texture()));
     }
 
     public Identifier getImage(UUID uuid) {
@@ -69,13 +73,13 @@ public class TextureCache {
         if (checkImage(uuid, cameraTextureObject)) {
             return null;
         }
-        return cameraTextureObject.getPixels();
+        return cameraTextureObject.image();
     }
 
-    public static class CameraTextureObject extends DynamicTexture {
-
-        public CameraTextureObject(Supplier<String> stringSupplier, NativeImage image) {
-            super(stringSupplier, image);
+    private record CameraTextureObject(NativeImage image, TextureResources texture) {
+        public void close() {
+            image.close();
+            texture.close();
         }
     }
 

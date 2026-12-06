@@ -26,7 +26,7 @@ public class AlbumContainer extends AbstractContainerMenu {
         checkContainerDataCount(intArray, 1);
         this.inventory = inventory;
         this.intArray = intArray;
-        addSlot(new Slot(inventory, 0, Integer.MIN_VALUE, Integer.MIN_VALUE) {
+        addSlot(new Slot(inventory, 0, Integer.MIN_VALUE, Integer.MIN_VALUE, Slot.Section.CONTAINER) {
             @Override
             public void setChanged() {
                 super.setChanged();

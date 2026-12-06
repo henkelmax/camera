@@ -103,8 +103,8 @@ public class CameraScreen extends ScreenBase<AbstractContainerMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
 
         MutableComponent chooseFilter = Component.translatable("gui.camera.choose_filter");
         int chooseFilterWidth = font.width(chooseFilter);

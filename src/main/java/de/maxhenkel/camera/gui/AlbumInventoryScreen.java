@@ -20,8 +20,8 @@ public class AlbumInventoryScreen extends ScreenBase<AlbumInventoryContainer> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        super.extractLabels(guiGraphics, x, y);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
         guiGraphics.text(font, getTitle().getVisualOrderText(), 8, 6, FONT_COLOR, false);
         guiGraphics.text(font, playerInventory.getDisplayName().getVisualOrderText(), 8, imageHeight - 96 + 2, FONT_COLOR, false);
     }

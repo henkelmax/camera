@@ -3,10 +3,11 @@ package de.maxhenkel.camera;
 import de.maxhenkel.camera.entities.ImageRenderer;
 import de.maxhenkel.camera.gui.*;
 import de.maxhenkel.camera.items.render.ImageSpecialRenderer;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -15,9 +16,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.lwjgl.sdl.SDLScancode;
 
 import java.util.List;
@@ -27,23 +28,29 @@ import java.util.UUID;
 @EventBusSubscriber(modid = CameraMod.MODID, value = Dist.CLIENT)
 public class CameraClientMod {
 
+    private static final DeferredClientRegister.EntityRenderers ENTITY_RENDERERS = new DeferredClientRegister.EntityRenderers(CameraMod.MODID);
+    private static final DeferredClientRegister.MenuScreen MENU_SCREENS = new DeferredClientRegister.MenuScreen(CameraMod.MODID);
+    private static final DeferredRegister<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> SPECIAL_MODEL_RENDERERS = DeferredRegister.create(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, CameraMod.MODID);
+
     public static KeyMapping KEY_NEXT;
     public static KeyMapping KEY_PREVIOUS;
 
     public CameraClientMod(IEventBus eventBus) {
+        ENTITY_RENDERERS.register(eventBus);
+        MENU_SCREENS.register(eventBus);
+        SPECIAL_MODEL_RENDERERS.register(eventBus);
 
+        ENTITY_RENDERERS.registerRenderer(CameraMod.IMAGE_ENTITY_TYPE, ImageRenderer::new);
+
+        MENU_SCREENS.<AlbumInventoryContainer, AlbumInventoryScreen>registerScreen(CameraMod.ALBUM_INVENTORY_CONTAINER, AlbumInventoryScreen::new);
+        MENU_SCREENS.<AlbumContainer, LecternAlbumScreen>registerScreen(CameraMod.ALBUM_CONTAINER, LecternAlbumScreen::new);
+
+        SPECIAL_MODEL_RENDERERS.register("image", () -> ImageSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent
     static void clientSetup(FMLClientSetupEvent event) {
         NeoForge.EVENT_BUS.register(new ClientEvents());
-        EntityRenderers.register(CameraMod.IMAGE_ENTITY_TYPE.get(), ImageRenderer::new);
-    }
-
-    @SubscribeEvent
-    static void onRegisterScreens(RegisterMenuScreensEvent containers) {
-        containers.<AlbumInventoryContainer, AlbumInventoryScreen>register(CameraMod.ALBUM_INVENTORY_CONTAINER.get(), AlbumInventoryScreen::new);
-        containers.<AlbumContainer, LecternAlbumScreen>register(CameraMod.ALBUM_CONTAINER.get(), LecternAlbumScreen::new);
     }
 
     @SubscribeEvent
@@ -52,11 +59,6 @@ public class CameraClientMod {
         KEY_PREVIOUS = new KeyMapping("key.previous_image", SDLScancode.SDL_SCANCODE_UP, KeyMapping.Category.MISC);
         event.register(KEY_NEXT);
         event.register(KEY_PREVIOUS);
-    }
-
-    @SubscribeEvent
-    static void registerItemModels(RegisterSpecialModelRendererEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(CameraMod.MODID, "image"), ImageSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
     public static void openImageScreen(ItemStack stack) {
