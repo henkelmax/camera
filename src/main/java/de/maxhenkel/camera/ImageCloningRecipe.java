@@ -50,7 +50,7 @@ public class ImageCloningRecipe extends CustomRecipe {
     public NonNullList<ItemStack> getRemainingItems(CraftingInput inv) {
         CraftingResult craft = craft(inv);
         if (craft == null) {
-            return null;
+            return NonNullList.withSize(inv.size(), ItemStack.EMPTY);
         }
         return craft.remaining;
     }
@@ -59,7 +59,7 @@ public class ImageCloningRecipe extends CustomRecipe {
     public ItemStack assemble(CraftingInput input) {
         CraftingResult craft = craft(input);
         if (craft == null) {
-            return null;
+            return ItemStack.EMPTY;
         }
         return craft.result;
     }
@@ -82,7 +82,7 @@ public class ImageCloningRecipe extends CustomRecipe {
         return CameraMod.IMAGE_CLONING_SERIALIZER.get();
     }
 
-    protected CraftingResult craft(RecipeInput inv) {
+    private CraftingResult craft(RecipeInput inv) {
         ItemStack image = null;
         NonNullList<ItemStack> remaining = NonNullList.withSize(inv.size(), ItemStack.EMPTY);
         int paperSlotIndex = -1;

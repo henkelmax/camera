@@ -1,2 +1,1 @@
-- Fixed images rendered darker
-- Fixed image shading
+- Fixed crash with Thaumaturge
