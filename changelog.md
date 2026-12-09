@@ -1,1 +1,1 @@
-- Updated to 26.4
+- Fixed crash with Thaumaturge
