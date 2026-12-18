@@ -38,7 +38,7 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void renderOverlay(RenderGuiLayerEvent.Pre event) {
+    public void renderOverlay(RenderHudLayerEvent.Pre event) {
         inCameraMode = isInCameraMode();
 
         if (!inCameraMode) {

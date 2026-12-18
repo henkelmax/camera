@@ -1,1 +1,1 @@
-- Fixed crash with Thaumaturge
+- Added support for 26.4.1
